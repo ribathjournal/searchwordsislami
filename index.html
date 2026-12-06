@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalimah Cari Kata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+2:wght@500;600;700;800&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, joyful family word game
+   IDEA a sunlit mosque courtyard laid with zellige tiles; found words glow like coloured glass
+   PICTURE the letter board in an emerald and gold frame, under a skyline of domes and minarets
+   COLOUR mint-white ground, emerald-teal, sun gold, white tiles, ten bright glass hues
+   TYPE El Messiri for names and titles, Baloo 2 for tiles and text, Amiri for Arabic
+   LAYOUT laptop: board left, words and fact card right; phone: title, mode, board, words, card */
+:root{color-scheme:light;--bg:#d3f3ec;--ink:#10363c;--muted:#4d6d70;--em:#0e9384;--em2:#0b6f7a;--gold:#f2b632;--gold2:#b97a08;--panel:#fff;--line:#cbe7df;--soft:#f1fbf7}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%230e9384' stroke-opacity='.11' stroke-width='1.2'%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3Cpath d='M0 0l15 15M72 0L57 15M0 72l15-15M72 72L57 57'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#d3f3ec,#f4fbf3 560px) #f4fbf3}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+h1,h2,h3{font-family:'El Messiri',Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:relative;color:#fff;padding:12px max(4vw,14px) calc(clamp(40px,5.2vw,72px) + 6px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffe9a8' stroke-opacity='.16'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(120deg,#10a394,#0a6c84)}
+.top .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;max-width:1140px;margin:0 auto}
+.sky{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(40px,5.2vw,72px);display:block}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{font-family:'El Messiri',Georgia,serif;font-size:27px;color:#ffe08a}
+.brand span{font-family:Amiri,serif;font-size:25px}
+.brand small{display:block;font-size:13px;line-height:1.1;opacity:.92}
+.nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex:none;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);font-weight:700;font-size:15px;white-space:nowrap}
+.nb:hover{background:rgba(255,255,255,.22)}
+.nb.on{background:var(--gold);color:#3a2800;border-color:var(--gold)}
+.nb.ic{width:44px;padding:0;display:grid;place-items:center}
+.nb.ic svg{width:20px;height:20px}
+@media(max-width:700px){.top{padding-top:10px}.nav{width:100%}.brand b{font-size:23px}.brand span{font-size:21px}.brand svg{width:30px;height:30px}}
+
+.wrap{max-width:1140px;margin:0 auto;padding:16px max(4vw,14px) 36px}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.kota{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;line-height:1.2;margin-bottom:4px}
+.kota i{width:11px;height:11px;border-radius:3px;transform:rotate(45deg);flex:none}
+.phead h1{font-size:clamp(25px,4.2vw,40px)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:#fff;border:1.5px solid var(--line)}
+.seg button{min-height:40px;padding:4px 14px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:15px}
+.seg button.on{background:var(--em);color:#fff}
+.seg button:disabled:not(.on){opacity:.45;cursor:default}
+.clock{display:flex;align-items:center;gap:6px;min-height:48px;padding:4px 14px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock small{color:var(--muted);font-weight:600;font-size:13px}
+@media(max-width:700px){.phead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-bottom:12px}.ttl,.ctl{display:contents}.kota{grid-area:1/1;margin:0;font-size:14px}.clock{grid-area:1/2;min-height:36px;padding:2px 10px;font-size:15px}.clock small{display:none}.phead h1{grid-area:2/1/3/3}.seg{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg button{padding:4px 2px}}
+
+.play{display:grid;grid-template-columns:minmax(0,600px) minmax(280px,1fr);gap:26px;align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr);gap:16px}.frame{max-width:560px;margin-inline:auto}}
+.frame{position:relative;width:100%;padding:clamp(7px,1.8vw,14px);border-radius:clamp(14px,3vw,22px);background:linear-gradient(150deg,#1bb8a5,#0b7a8a);border:3px solid var(--gold);box-shadow:inset 0 0 0 3px #0b6f7a,inset 0 0 0 4px rgba(255,255,255,.4),0 14px 30px rgba(11,111,122,.25)}
+.orn{position:absolute;width:24px;height:24px;z-index:3;pointer-events:none}
+.orn.a{left:-11px;top:-11px}.orn.b{right:-11px;top:-11px}.orn.c{left:-11px;bottom:-11px}.orn.d{right:-11px;bottom:-11px}
+.board{position:relative;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.board::before{content:'';display:block;padding-top:100%}
+.tiles,.letters{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+.tiles i{margin:calc(var(--cell,32px)*.05);border-radius:20%;background:linear-gradient(170deg,#fff,#e9f8f3);box-shadow:inset 0 -2px 0 rgba(11,111,122,.2),0 1px 2px rgba(0,40,45,.3)}
+.tiles i.glow{animation:glow .7s ease-in-out 4}
+.tiles i.anchor{background:var(--gold)}
+@keyframes glow{50%{background:#ffd451;box-shadow:0 0 0 3px #fff,0 0 16px #ffd451}}
+.letters b{display:grid;place-items:center;font-weight:800;color:#0b4a52;font-size:calc(var(--cell,32px)*.54);line-height:1;pointer-events:none;overflow:hidden}
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marks line{stroke-linecap:round}
+.marks .bad{animation:bad .35s}
+@keyframes bad{50%{transform:translateX(1%)}}
+
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 4px 14px rgba(11,111,122,.07)}
+.card h2{font-size:20px;color:var(--em2);margin-bottom:10px}
+.prog{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:10px;font-weight:700}
+.prog span{white-space:nowrap}
+.prog small{color:var(--muted);font-weight:600;font-size:14px}
+.bar{height:9px;border-radius:9px;background:#e3f3ee;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--gold));border-radius:9px;transition:width .4s}
+.wl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.wl.clue{grid-template-columns:minmax(0,1fr)}
+.wl li{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:16px;min-height:30px;overflow-wrap:anywhere}
+.wl.clue li{font-weight:600;letter-spacing:0;font-size:15px;line-height:1.3;align-items:flex-start;padding-block:3px}
+.wl .dot{width:12px;height:12px;border-radius:50%;border:2px solid #9bbdb8;flex:none}
+.wl.clue .dot{margin-top:4px}
+.wl li.f{color:#7d9a9a;text-decoration:line-through;text-decoration-color:var(--gold2);text-decoration-thickness:2px}
+.wl.clue li.f{text-decoration:none;color:var(--muted)}
+.wl li.f .dot{border-color:transparent}
+.wl li em{font-style:normal;color:var(--em2);font-weight:800;letter-spacing:.04em}
+.hints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hb{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-weight:700;font-size:15px;line-height:1.15;padding:6px}
+.hb:hover:not(:disabled){border-color:var(--em)}
+.hb small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.hb:disabled{opacity:.45;cursor:default}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;margin-top:10px;color:var(--muted);font-size:14px}
+.lnk{white-space:nowrap;border:0;background:none;color:var(--em2);font-weight:700;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.fact{padding-top:28px;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 0h24v2C18 2 13 6 12 13 11 6 6 2 0 2z' fill='%23f2b632'/%3E%3C/svg%3E") repeat-x top left #fff}
+.fact .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.fact h3{font-size:27px;color:var(--em2);margin:4px 0 4px;letter-spacing:.03em;overflow-wrap:anywhere}
+.fact p{margin:0;font-size:16px}
+.fact.pop{animation:pop .45s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:.3}}
+.done{background:linear-gradient(#fff8e1,#fff);border:2px solid var(--gold);border-radius:18px;padding:18px 16px;text-align:center;animation:pop .5s ease-out;scroll-margin:12px}
+.done h2{font-size:26px;color:var(--em2)}
+.stars{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}
+.stars svg{width:44px;height:44px}
+.done p{margin:4px 0;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.pb{min-height:46px;padding:6px 18px;border-radius:999px;border:1.5px solid var(--em);background:var(--em);color:#fff;font-weight:800}
+.pb.alt{background:#fff;color:var(--ink);border-color:var(--line)}
+.pb.alt:hover{border-color:var(--em)}
+.share{width:100%;max-width:340px;margin:12px auto 0;display:grid;gap:6px}
+.share textarea{font:15px/1.4 'Baloo 2',sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);padding:8px;resize:none;height:96px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:10px}
+.chips span{font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:#f1f6f5;filter:brightness(.8)}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.foot{max-width:1140px;margin:0 auto;padding:0 max(4vw,14px) 28px;color:var(--muted);font-size:14px}
+
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:18px}
+.vh h1{font-size:clamp(28px,4.4vw,42px)}
+.vh p{margin:6px 0 0;color:var(--muted)}
+.cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.city{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(11,111,122,.07)}
+.city header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.city header svg{width:50px;height:50px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.city h2{font-size:21px}
+.city header small{display:block;color:var(--muted);font-weight:600}
+.city .ar{margin-left:auto;font-family:Amiri,serif;font-size:22px;white-space:nowrap}
+.bx{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:6px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);text-align:left;font-weight:700;line-height:1.25}
+.bx:hover:not(:disabled){border-color:var(--em)}
+.bx:disabled{opacity:.55;cursor:default}
+.bx .no{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#ffe9b0;color:#7a4d00;flex:none;font-size:14px}
+.bx .nm{flex:1}
+.bx .st{display:flex;gap:2px;flex:none}
+.bx .st svg{width:16px;height:16px}
+.bx .lk{font-size:13px;color:var(--muted);font-weight:600}
+.kol{display:grid;gap:16px}
+.kol section{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.kol h2{font-size:21px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.kol h2 small{font-family:'Baloo 2',sans-serif;font-size:15px;color:var(--muted)}
+.kl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px 22px}
+.kl li{padding:8px 0;border-top:1px solid var(--line)}
+.kl b{color:var(--em2);letter-spacing:.04em}
+.kl span{display:block;font-size:15px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.bd{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+.bd svg{width:84px;height:84px}
+.bd h2{font-size:20px;margin:10px 0 4px}
+.bd p{margin:0;color:var(--muted);font-size:15px}
+.bd.no svg{opacity:.5}
+.bd.no h2{color:var(--muted)}
+.bd .ok{display:inline-block;margin-top:8px;font-weight:800;color:var(--gold2);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 4.3 5.3-.8-.8 5.3L23 12l-4.3 3.2.8 5.3-5.3-.8L12 23l-3.2-4.3-5.3.8.8-5.3L1 12l4.3-3.2-.8-5.3 5.3.8z" fill="#ffd451"/><circle cx="12" cy="12" r="4.2" fill="#0c8d86"/></svg>
+      <div><b>Kalimah</b> <span lang="ar">كلمة</span><small>Cari katanya, kenali kisahnya</small></div>
+    </div>
+    <nav class="nav" aria-label="Menu">
+      <button class="nb" id="nav-play" data-act="view" data-v="play">Main</button>
+      <button class="nb" id="nav-peta" data-act="view" data-v="peta">Peta Rihlah</button>
+      <button class="nb" id="nav-daily" data-act="daily">Tantangan hari ini</button>
+      <button class="nb" id="nav-koleksi" data-act="view" data-v="koleksi">Koleksi Ilmu</button>
+      <button class="nb" id="nav-lencana" data-act="view" data-v="lencana">Lencana</button>
+      <button class="nb ic" id="nav-sound" data-act="sound" aria-label="Suara"></button>
+    </nav>
+  </div>
+  <svg class="sky" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><g id="msj" fill="#d3f3ec"><path d="M0 60V47h300v13z"/><path d="M108 47c0-21 22-27 42-40 20 13 42 19 42 40z"/><circle cx="150" cy="5" r="2.6"/><path d="M68 47c0-12 12-15 21-22 9 7 21 10 21 22zM190 47c0-12 12-15 21-22 9 7 21 10 21 22z"/><path d="M38 47V17h12v30zM36 17l8-14 8 14zM250 47V17h12v30zM248 17l8-14 8 14z"/><path d="M0 47c0-7 8-9 14-13 6 4 14 6 14 13zM272 47c0-7 8-9 14-13 6 4 14 6 14 13z"/></g></defs>
+    <use href="#msj"/><use href="#msj" x="300"/><use href="#msj" x="600"/><use href="#msj" x="900"/>
+  </svg>
+</header>
+<main class="wrap" id="main"></main>
+<p class="foot">Prototipe. Daftar kata dan kartu fakta masih draf dan perlu ditinjau ustadz atau pengajar sebelum dirilis. Progres tersimpan di peramban ini saja.</p>
+
+<script>
+{
+const CATS={
+ nabi:{kota:'Lembah Para Nabi',lbl:'Nabi & Rasul',col:'#3f8f2e',ar:'الأنبياء',ico:'<path d="M6 30h36l-5 9H11z"/><path d="M24 30V8"/><path d="M24 10l12 16H24z" fill="currentColor" fill-opacity=".25"/><path d="M4 44c4 0 4-2 8-2s4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2"/>'},
+ quran:{kota:"Taman Al-Qur'an",lbl:'Surah Al-Qur\'an',col:'#b07a00',ar:'القرآن',ico:'<path d="M24 14c-5-3-11-3-16-1v20c5-2 11-2 16 1 5-3 11-3 16-1V13c-5-2-11-2-16 1z" fill="currentColor" fill-opacity=".18"/><path d="M24 14v20M12 37l24 7M36 37l-24 7"/>'},
+ sahabat:{kota:'Kota Madinah',lbl:'Sahabat',col:'#0e8f88',ar:'الصحابة',ico:'<path d="M24 44c1-10 1-18-1-26"/><path d="M23 18c-4-6-11-7-16-4 6 0 10 2 16 4zM23 18c4-6 11-7 16-4-6 0-10 2-16 4zM23 18c-2-7-7-11-12-11 4 2 8 6 12 11zM23 18c2-7 7-11 12-11-4 2-8 6-12 11z" fill="currentColor" fill-opacity=".3"/><path d="M14 44h20"/>'},
+ ilmu:{kota:'Rumah Ilmu',lbl:'Ulama & Ilmuwan',col:'#7a52c7',ar:'العلماء',ico:'<circle cx="24" cy="27" r="15"/><circle cx="24" cy="27" r="9" fill="currentColor" fill-opacity=".18"/><path d="M24 12V6M21 6h6M12 20l24 14M24 27l9-6"/>'},
+ iman:{kota:'Menara Iman',lbl:'Akidah & Ibadah',col:'#1f7fd1',ar:'الإيمان',ico:'<path d="M19 44V20h10v24"/><path d="M17 20h14"/><path d="M19 20c0-6 2-9 5-11 3 2 5 5 5 11" fill="currentColor" fill-opacity=".25"/><path d="M24 9V4M16 30h16M14 44h20"/>'},
+ asma:{kota:'Taman Asmaul Husna',lbl:'Asmaul Husna',col:'#b0307a',ar:'الأسماء الحسنى',ico:'<path d="M24 5l5 8 9-2-2 9 8 4-8 4 2 9-9-2-5 8-5-8-9 2 2-9-8-4 8-4-2-9 9 2z" fill="currentColor" fill-opacity=".2"/><circle cx="24" cy="24" r="5"/>'},
+ sejarah:{kota:'Baitul Maqdis',lbl:'Sejarah & Tempat',col:'#d4552a',ar:'التاريخ',ico:'<path d="M8 40V28l6-4h20l6 4v12z"/><path d="M14 24c0-8 4-13 10-13s10 5 10 13" fill="currentColor" fill-opacity=".35"/><path d="M24 11V6M6 40h36M14 32v8M20 32v8M28 32v8M34 32v8"/>'}
+};
+//GEN-START
+const RAW=`
+#nabi|Dari Adam hingga Yaqub
+ADAM|Manusia pertama yang diciptakan Allah|Diciptakan dari tanah dan diajari nama-nama segala sesuatu (QS Al-Baqarah: 31).
+IDRIS|Nabi yang diangkat ke tempat yang tinggi|Al-Qur'an menyebutnya sangat membenarkan dan diangkat ke tempat yang tinggi (QS Maryam: 56–57).
+NUH|Nabi yang membuat bahtera besar|Berdakwah 950 tahun kepada kaumnya (QS Al-Ankabut: 14), lalu diselamatkan bersama orang beriman di atas bahtera.
+HUD|Nabi yang diutus kepada kaum 'Ad|Kaum 'Ad terkenal kuat, tetapi menolak dakwahnya lalu dibinasakan angin yang sangat dingin dan kencang.
+SALEH|Nabi dengan mukjizat seekor unta betina|Diutus kepada kaum Tsamud yang memahat rumah di gunung. Mereka membunuh unta itu, lalu dibinasakan.
+IBRAHIM|Khalilullah, kekasih Allah|Bersama putranya Ismail meninggikan fondasi Ka'bah (QS Al-Baqarah: 127).
+LUTH|Beriman kepada Ibrahim dan ikut berhijrah|Diutus kepada penduduk Sadum. Hanya ia dan pengikutnya yang beriman diselamatkan.
+ISMAIL|Putra Ibrahim yang rela dikurbankan|Kesabarannya menjadi asal ibadah kurban. Ia dan ibunya, Hajar, terkait dengan sejarah sumur Zamzam.
+ISHAQ|Putra Ibrahim dari Sarah|Kelahirannya dikabarkan malaikat saat Ibrahim dan Sarah sudah lanjut usia (QS Hud: 71–72).
+YAQUB|Ayah Nabi Yusuf|Putra Ishaq. Penglihatannya pulih saat baju Yusuf diusapkan ke wajahnya (QS Yusuf: 96).
+#nabi|Dari Yusuf hingga Ilyasa
+YUSUF|Nabi yang dibuang saudaranya ke dalam sumur|Kisahnya disebut kisah terbaik (QS Yusuf: 3). Ia kemudian dipercaya mengurus perbendaharaan Mesir.
+AYYUB|Nabi yang terkenal sangat sabar|Diuji dengan sakit yang lama serta kehilangan harta dan keluarga, dan tetap bersabar (QS Shad: 44).
+SYUAIB|Nabi yang diutus kepada penduduk Madyan|Menyeru kaumnya agar tidak mengurangi takaran dan timbangan saat berdagang.
+MUSA|Nabi dengan tongkat yang membelah laut|Dijuluki Kalimullah karena Allah berbicara langsung kepadanya. Ia menerima kitab Taurat.
+HARUN|Saudara dan pembantu Nabi Musa|Lebih fasih berbicara, sehingga Musa memohon agar Harun diutus bersamanya (QS Al-Qashash: 34).
+ZULKIFLI|Disebut bersama Ismail dan Idris sebagai orang sabar|Namanya disebut dalam QS Al-Anbiya: 85 dan QS Shad: 48.
+DAUD|Nabi yang mengalahkan Jalut|Menerima kitab Zabur dan diberi kemampuan melunakkan besi untuk baju besi (QS Saba': 10).
+SULAIMAN|Nabi yang memahami bahasa hewan|Putra Daud. Mengerti ucapan semut dan burung, serta memimpin kerajaan yang meliputi jin dan angin.
+ILYAS|Nabi yang menentang penyembahan berhala Ba'l|Menyeru kaumnya meninggalkan Ba'l dan menyembah Allah (QS Ash-Shaffat: 123–125).
+ILYASA|Penerus dakwah Nabi Ilyas|Disebut dalam QS Al-An'am: 86 dan QS Shad: 48 sebagai orang pilihan.
+#nabi|Penutup para nabi
+YUNUS|Nabi yang ditelan ikan besar|Doanya di dalam perut ikan diabadikan dalam QS Al-Anbiya: 87.
+ZAKARIA|Nabi yang mengasuh Maryam|Berdoa memohon keturunan di usia tua dan dikaruniai Yahya (QS Maryam: 2–7).
+YAHYA|Putra Nabi Zakaria|Namanya belum pernah diberikan kepada siapa pun sebelumnya (QS Maryam: 7).
+ISA|Nabi yang lahir tanpa ayah|Putra Maryam, menerima kitab Injil, dan termasuk lima rasul Ulul Azmi.
+MUHAMMAD|Nabi terakhir, penutup para nabi|Lahir di Makkah pada Tahun Gajah dan menerima wahyu pertama di Gua Hira.
+RASUL|Utusan Allah yang membawa syariat|Al-Qur'an menyebut 25 nama nabi dan rasul yang wajib diimani.
+WAHYU|Firman Allah yang disampaikan kepada nabi|Malaikat Jibril adalah penyampai wahyu kepada para nabi.
+MUKJIZAT|Keajaiban yang Allah berikan kepada nabi|Mukjizat terbesar Nabi Muhammad adalah Al-Qur'an, yang terjaga hingga kini.
+RISALAH|Tugas menyampaikan ajaran Allah|Setiap rasul membawa risalah tauhid: menyembah Allah semata (QS An-Nahl: 36).
+ULULAZMI|Lima rasul dengan keteguhan luar biasa|Mereka adalah Nuh, Ibrahim, Musa, Isa, dan Muhammad (lihat QS Al-Ahqaf: 35).
+#quran|Juz Amma I
+NAS|Surah terakhir dalam Al-Qur'an|Surah ke-114, 6 ayat. Permohonan perlindungan dari bisikan setan.
+FALAQ|Surah perlindungan dari kejahatan malam|Surah ke-113, 5 ayat. Bersama An-Nas disebut Al-Mu'awwidzatain.
+IKHLAS|Surah yang nilainya sepertiga Al-Qur'an|Surah ke-112, 4 ayat, berisi inti tauhid: Allah Maha Esa.
+LAHAB|Surah tentang paman Nabi yang memusuhi dakwah|Surah ke-111, 5 ayat. Disebut juga surah Al-Masad.
+NASR|Surah tentang pertolongan dan kemenangan|Surah ke-110, 3 ayat, terkait Fathu Makkah dan banyaknya orang masuk Islam.
+KAFIRUN|Surah: bagimu agamamu, bagiku agamaku|Surah ke-109, 6 ayat, menegaskan batas dalam urusan akidah.
+KAUTSAR|Surah terpendek dalam Al-Qur'an|Surah ke-108, hanya 3 ayat. Al-Kautsar berarti nikmat yang banyak.
+MAUN|Surah tentang orang yang menghardik anak yatim|Surah ke-107, 7 ayat. Al-Ma'un berarti barang-barang yang berguna.
+QURAISY|Surah tentang perjalanan dagang musim dingin dan panas|Surah ke-106, 4 ayat, mengingatkan nikmat rasa aman dan makanan.
+FIL|Surah tentang pasukan bergajah|Surah ke-105, 5 ayat. Pasukan Abrahah dihancurkan oleh burung Ababil.
+#quran|Juz Amma II
+HUMAZAH|Surah tentang pengumpat dan pencela|Surah ke-104, 9 ayat. Mengecam orang yang suka mencela dan menumpuk harta.
+ASHR|Surah: demi masa|Surah ke-103, 3 ayat. Imam Syafi'i berkata, seandainya manusia merenungkannya, surah ini sudah mencukupi.
+TAKATSUR|Surah tentang bermegah-megahan|Surah ke-102, 8 ayat. Bermegah-megahan melalaikan manusia hingga masuk kubur.
+QARIAH|Surah tentang hari kiamat yang menggetarkan|Surah ke-101, 11 ayat. Manusia digambarkan seperti laron yang beterbangan.
+ADIYAT|Surah tentang kuda perang yang berlari kencang|Surah ke-100, 11 ayat. Dibuka dengan sumpah demi kuda yang terengah-engah.
+ZALZALAH|Surah tentang guncangan bumi|Surah ke-99, 8 ayat. Kebaikan seberat zarah pun akan dilihat balasannya.
+BAYYINAH|Surah tentang bukti yang nyata|Surah ke-98, 8 ayat. Termasuk surah Madaniyah di Juz Amma.
+QADR|Surah tentang malam yang lebih baik dari seribu bulan|Surah ke-97, 5 ayat, tentang Lailatul Qadar saat Al-Qur'an diturunkan.
+ALAQ|Surah yang memuat wahyu pertama|Surah ke-96, 19 ayat. Lima ayat pertamanya, "Iqra", turun di Gua Hira.
+TIN|Surah yang dibuka dengan sumpah demi buah tin|Surah ke-95, 8 ayat. Manusia diciptakan dalam bentuk sebaik-baiknya.
+#quran|Juz Amma III
+DHUHA|Surah: demi waktu dhuha|Surah ke-93, 11 ayat. Menghibur Nabi bahwa Allah tidak meninggalkannya.
+SYARH|Surah tentang dada yang dilapangkan|Surah ke-94, 8 ayat. Disebut juga Al-Insyirah: bersama kesulitan ada kemudahan.
+LAIL|Surah: demi malam apabila menutupi|Surah ke-92, 21 ayat. Membandingkan orang yang dermawan dan yang kikir.
+SYAMS|Surah: demi matahari dan cahayanya|Surah ke-91, 15 ayat. Beruntunglah orang yang menyucikan jiwanya.
+BALAD|Surah yang bersumpah demi negeri Makkah|Surah ke-90, 20 ayat. Mengajak memerdekakan budak dan memberi makan anak yatim.
+FAJR|Surah: demi fajar dan malam yang sepuluh|Surah ke-89, 30 ayat. Ditutup dengan panggilan kepada jiwa yang tenang.
+GHASYIYAH|Surah tentang hari yang meliputi|Surah ke-88, 26 ayat. Mengajak memperhatikan unta, langit, gunung, dan bumi.
+ALA|Surah: sucikanlah nama Tuhanmu Yang Mahatinggi|Surah ke-87, 19 ayat. Sering dibaca Nabi pada shalat Jumat dan shalat Id.
+THARIQ|Surah tentang bintang yang datang di malam hari|Surah ke-86, 17 ayat. Setiap jiwa memiliki penjaga.
+BURUJ|Surah tentang gugusan bintang|Surah ke-85, 22 ayat. Mengisahkan Ashabul Ukhdud, orang beriman yang teguh.
+#quran|Surah pilihan
+FATIHAH|Pembuka Al-Qur'an, dibaca setiap rakaat|Surah ke-1, 7 ayat. Disebut juga Ummul Kitab.
+BAQARAH|Surah terpanjang dalam Al-Qur'an|Surah ke-2, 286 ayat. Memuat Ayat Kursi di ayat 255.
+ALIIMRAN|Surah tentang keluarga Imran|Surah ke-3, 200 ayat. Mengisahkan keluarga Maryam dan Perang Uhud.
+NISA|Surah yang berarti para perempuan|Surah ke-4, 176 ayat. Banyak membahas hukum keluarga dan waris.
+KAHFI|Surah tentang pemuda penghuni gua|Surah ke-18, 110 ayat. Dianjurkan dibaca pada hari Jumat.
+MARYAM|Surah yang dinamai dengan nama seorang perempuan|Surah ke-19, 98 ayat. Maryam satu-satunya perempuan yang disebut namanya dalam Al-Qur'an.
+YASIN|Surah yang sering dijuluki jantung Al-Qur'an|Surah ke-36, 83 ayat.
+RAHMAN|Surah dengan ayat berulang "nikmat Tuhanmu yang manakah"|Surah ke-55, 78 ayat. Ayat itu diulang 31 kali.
+WAQIAH|Surah tentang hari kiamat yang pasti terjadi|Surah ke-56, 96 ayat. Membagi manusia menjadi tiga golongan.
+MULK|Surah tentang kerajaan Allah, pembuka Juz 29|Surah ke-67, 30 ayat. Dikenal sebagai surah yang memberi syafaat bagi pembacanya.
+#sahabat|Sepuluh dijamin surga
+ABUBAKAR|Sahabat yang menemani Nabi di Gua Tsur|Khalifah pertama, bergelar Ash-Shiddiq karena langsung membenarkan peristiwa Isra Mi'raj.
+UMAR|Khalifah kedua, bergelar Al-Faruq|Pada masanya Baitul Maqdis dibebaskan, dan ia memulai penanggalan Hijriyah.
+UTSMAN|Sahabat bergelar Dzun Nurain|Khalifah ketiga. Menyatukan mushaf Al-Qur'an dan menikahi dua putri Nabi.
+ALI|Sepupu dan menantu Nabi|Khalifah keempat, suami Fatimah, dan termasuk yang pertama masuk Islam dari kalangan anak-anak.
+THALHAH|Sahabat yang menjadi perisai Nabi di Uhud|Thalhah bin Ubaidillah, tangannya terluka saat melindungi Nabi di Perang Uhud.
+ZUBAIR|Hawari (pembela setia) Rasulullah|Zubair bin Awwam, sepupu Nabi, disebut Nabi sebagai hawari-nya.
+ABDURRAHMAN|Sahabat saudagar yang sangat dermawan|Abdurrahman bin Auf memulai usaha dari pasar Madinah dan banyak bersedekah untuk perjuangan Islam.
+SAAD|Sahabat pertama yang memanah di jalan Allah|Sa'ad bin Abi Waqqash memimpin pasukan Muslim dalam Perang Qadisiyah.
+SAID|Sahabat yang menjadi ipar Umar bin Khattab|Sa'id bin Zaid. Di rumahnya Umar membaca ayat Al-Qur'an yang membuatnya masuk Islam.
+ABUUBAIDAH|Sahabat bergelar Aminul Ummah|Abu Ubaidah bin Al-Jarrah, "kepercayaan umat ini", memimpin pasukan di negeri Syam.
+#sahabat|Para pemberani
+BILAL|Muazin pertama dalam Islam|Bilal bin Rabah tetap mengucap "Ahad, Ahad" saat disiksa di bawah terik matahari.
+HAMZAH|Paman Nabi, Singa Allah|Hamzah bin Abdul Muthalib gugur di Perang Uhud dan digelari Sayyidus Syuhada.
+KHALID|Panglima bergelar Saifullah|Khalid bin Walid, "Pedang Allah", memimpin banyak kemenangan pasukan Muslim.
+MUADZ|Sahabat yang paling paham halal dan haram|Mu'adz bin Jabal diutus Nabi ke Yaman sebagai pengajar dan hakim.
+SALMAN|Sahabat dari Persia pengusul parit|Salman Al-Farisi mengusulkan penggalian parit dalam Perang Khandaq.
+ABUHURAIRAH|Sahabat yang paling banyak meriwayatkan hadits|Julukannya berarti "bapak kucing kecil" karena kesayangannya pada kucing.
+ANAS|Pelayan Nabi selama sepuluh tahun|Anas bin Malik melayani Nabi sejak kecil dan meriwayatkan banyak hadits.
+MUSHAB|Duta pertama Islam ke Madinah|Mush'ab bin Umair mengajarkan Islam di Madinah sebelum hijrah, lalu gugur di Uhud.
+JAFAR|Sepupu Nabi, pemimpin hijrah ke Habasyah|Ja'far bin Abi Thalib berbicara di hadapan Raja Najasyi, lalu gugur di Perang Mu'tah.
+ZAID|Satu-satunya sahabat yang namanya disebut dalam Al-Qur'an|Zaid bin Haritsah disebut dalam QS Al-Ahzab: 37 dan memimpin pasukan di Perang Mu'tah.
+#sahabat|Shahabiyah teladan
+KHADIJAH|Istri pertama Nabi dan orang pertama yang beriman|Saudagar mulia yang mendukung dakwah Nabi dengan harta dan jiwanya.
+AISYAH|Putri Abu Bakar dan istri Nabi|Termasuk perawi hadits terbanyak dan rujukan ilmu bagi para sahabat.
+FATIMAH|Putri Nabi yang bergelar Az-Zahra|Istri Ali bin Abi Thalib dan ibu dari Hasan dan Husain.
+SUMAYYAH|Syahidah pertama dalam Islam|Ibu Ammar bin Yasir, gugur karena teguh memegang iman.
+ASMA|Dzatun Nithaqain, pemilik dua ikat pinggang|Asma binti Abu Bakar mengantar bekal untuk Nabi dan ayahnya di Gua Tsur.
+HAFSHAH|Putri Umar dan istri Nabi|Kepadanya dititipkan lembaran Al-Qur'an yang dikumpulkan pada masa Abu Bakar.
+NUSAIBAH|Shahabiyah yang membela Nabi di Perang Uhud|Nusaibah binti Ka'ab (Ummu Umarah) bertempur melindungi Nabi hingga terluka.
+KHANSA|Penyair perempuan yang terkenal|Al-Khansa merelakan empat putranya yang gugur di Perang Qadisiyah.
+RUFAIDAH|Perawat pertama dalam Islam|Rufaidah Al-Aslamiyah merawat korban luka perang di kemahnya dekat Masjid Nabawi.
+UMMUSALAMAH|Istri Nabi yang memberi saran di Hudaibiyah|Ummu Salamah menyarankan Nabi menyembelih hewan lebih dulu, lalu para sahabat pun mengikuti.
+#ilmu|Imam mazhab & hadits
+ABUHANIFAH|Pendiri mazhab Hanafi|Nu'man bin Tsabit dari Kufah, dikenal sebagai Al-Imam Al-A'zham.
+MALIK|Pendiri mazhab Maliki dari Madinah|Malik bin Anas menyusun kitab Al-Muwaththa'.
+SYAFII|Pendiri mazhab yang dianut mayoritas Muslim Indonesia|Muhammad bin Idris Asy-Syafi'i menulis Ar-Risalah, kitab awal ilmu ushul fiqih.
+AHMAD|Pendiri mazhab Hanbali|Ahmad bin Hanbal menyusun Al-Musnad dan teguh saat diuji dalam peristiwa mihnah.
+BUKHARI|Penyusun kitab hadits paling sahih|Imam Al-Bukhari menyeleksi Shahih-nya dari ratusan ribu hadits yang ia kumpulkan.
+MUSLIM|Penyusun kitab Shahih Muslim|Muslim bin Al-Hajjaj dari Naisabur, murid Imam Al-Bukhari.
+TIRMIDZI|Penyusun Sunan At-Tirmidzi|Juga menyusun Asy-Syama'il, kitab tentang sifat dan akhlak Nabi.
+ABUDAWUD|Penyusun Sunan Abu Dawud|Kitabnya berfokus pada hadits-hadits hukum.
+NASAI|Penyusun Sunan An-Nasa'i|Kitabnya termasuk Kutubus Sittah, enam kitab hadits utama.
+IBNUMAJAH|Penyusun sunan dari kota Qazwin|Kitab Sunan Ibnu Majah melengkapi Kutubus Sittah.
+#ilmu|Ulama besar
+GHAZALI|Hujjatul Islam, penulis Ihya Ulumiddin|Abu Hamid Al-Ghazali pernah mengajar di Madrasah Nizhamiyah Baghdad.
+NAWAWI|Penyusun Riyadhus Shalihin|Imam An-Nawawi juga menyusun Al-Arba'in An-Nawawiyah, 42 hadits pilihan.
+IBNUKATSIR|Penulis tafsir yang sangat terkenal|Juga menulis Al-Bidayah wan Nihayah, kitab sejarah sejak awal penciptaan.
+THABARI|Penulis tafsir Jami'ul Bayan|Ibnu Jarir Ath-Thabari, tafsir dan kitab sejarahnya menjadi rujukan ulama sesudahnya.
+QURTHUBI|Mufasir dari Cordoba|Tafsirnya, Al-Jami' li Ahkamil Qur'an, banyak membahas hukum dalam ayat.
+SUYUTHI|Ulama Mesir, penulis Tafsir Jalalain|Menyelesaikan Tafsir Jalalain yang dimulai Jalaluddin Al-Mahalli.
+IBNUHAJAR|Penulis Fathul Bari|Ibnu Hajar Al-Asqalani menulis Fathul Bari, syarah Shahih Bukhari, dan Bulughul Maram.
+IBNUQAYYIM|Murid Ibnu Taimiyah, penulis Zadul Ma'ad|Zadul Ma'ad membahas petunjuk Nabi dalam berbagai sisi kehidupan.
+SYATIBI|Ulama Andalusia ahli maqashid syariah|Imam Asy-Syathibi menulis Al-Muwafaqat tentang tujuan-tujuan syariat.
+IBNURUSYD|Hakim dan filsuf dari Cordoba|Menulis Bidayatul Mujtahid, kitab perbandingan pendapat mazhab fiqih.
+#ilmu|Ulama Nusantara
+HAMKA|Ulama dan sastrawan, penulis Tafsir Al-Azhar|Buya Hamka juga menulis novel Di Bawah Lindungan Ka'bah.
+HASYIM|Pendiri Nahdlatul Ulama|KH Hasyim Asy'ari mendirikan Pesantren Tebuireng di Jombang dan mencetuskan Resolusi Jihad 1945.
+DAHLAN|Pendiri Muhammadiyah|KH Ahmad Dahlan mendirikan Muhammadiyah di Yogyakarta pada 1912.
+BANTANI|Ulama Banten yang mengajar di Makkah|Syekh Nawawi Al-Bantani dijuluki Sayyidu Ulama Al-Hijaz dan menulis puluhan kitab.
+BANJARI|Ulama Kalimantan penulis Sabilal Muhtadin|Syekh Muhammad Arsyad Al-Banjari menulis kitab fiqih dalam bahasa Melayu.
+RANIRI|Ulama Kesultanan Aceh abad ke-17|Nuruddin Ar-Raniri menulis Bustanus Salatin dan Ash-Shirath Al-Mustaqim.
+FANSURI|Penyair sufi dari Barus|Hamzah Fansuri dikenal sebagai pelopor syair dalam bahasa Melayu.
+SINGKILI|Ulama Aceh penulis tafsir lengkap pertama berbahasa Melayu|Abdurrauf As-Singkili menulis Tarjuman Al-Mustafid.
+KHATIB|Imam Masjidil Haram dari Minangkabau|Syekh Ahmad Khatib Al-Minangkabawi adalah guru KH Hasyim Asy'ari dan KH Ahmad Dahlan.
+MAHFUDZ|Ulama hadits dari Termas, Pacitan|Syekh Mahfudz At-Tarmasi mengajar di Makkah dan menulis Manhaj Dzawin Nazhar.
+#ilmu|Cahaya ilmu
+IBNUSINA|Penulis Al-Qanun fit Thibb|Kitab kedokterannya dipakai di universitas-universitas Eropa selama berabad-abad.
+KHAWARIZMI|Bapak aljabar|Kata "algoritma" berasal dari namanya.
+IBNUHAITSAM|Bapak ilmu optika|Kitab Al-Manazhir menjelaskan bahwa kita melihat karena cahaya masuk ke mata.
+BIRUNI|Ilmuwan yang mengukur jari-jari bumi|Al-Biruni menghitung ukuran bumi memakai sebuah gunung dan garis cakrawala.
+ZAHRAWI|Bapak ilmu bedah dari Andalusia|Kitabnya, At-Tashrif, memuat gambar lebih dari dua ratus alat bedah.
+FARABI|Filsuf yang dijuluki Guru Kedua|Al-Farabi menulis tentang logika, politik, dan pembagian ilmu pengetahuan.
+KINDI|Filsuf Arab pertama|Al-Kindi menulis tentang matematika, optika, dan cara memecahkan kode rahasia.
+IDRISI|Pembuat peta dunia yang terkenal|Al-Idrisi membuat peta dunia untuk Raja Roger II dari Sisilia pada abad ke-12.
+JAZARI|Penemu mesin-mesin otomatis|Al-Jazari menggambarkan jam gajah dan banyak mesin dalam kitabnya tahun 1206.
+IBNUBATUTAH|Penjelajah besar dari Maroko|Berkelana sekitar 29 tahun hingga ke India, Cina, dan Samudra Pasai.
+#iman|Rukun Islam & Iman
+SYAHADAT|Rukun Islam pertama|Persaksian bahwa tiada tuhan selain Allah dan Muhammad utusan Allah.
+SHALAT|Tiang agama|Diwajibkan lima waktu sehari dalam peristiwa Isra Mi'raj.
+ZAKAT|Rukun Islam yang membersihkan harta|Diberikan kepada delapan golongan penerima (QS At-Taubah: 60).
+PUASA|Rukun Islam di bulan Ramadhan|Diwajibkan agar kita bertakwa (QS Al-Baqarah: 183).
+HAJI|Rukun Islam kelima|Wajib sekali seumur hidup bagi yang mampu.
+MALAIKAT|Rukun iman kedua|Makhluk Allah yang diciptakan dari cahaya dan selalu taat.
+KITAB|Rukun iman ketiga|Ada empat kitab yang wajib diimani: Taurat, Zabur, Injil, dan Al-Qur'an.
+RASUL|Rukun iman keempat|Beriman bahwa Allah mengutus para rasul untuk membimbing manusia.
+KIAMAT|Rukun iman kelima|Disebut juga Hari Akhir, saat seluruh amal manusia dihisab.
+QADAR|Rukun iman keenam|Beriman kepada takdir baik dan buruk yang ditetapkan Allah.
+#iman|Sepuluh malaikat
+JIBRIL|Malaikat penyampai wahyu|Disebut juga Ruhul Amin dan Ruhul Qudus.
+MIKAIL|Malaikat pembagi rezeki dan penurun hujan|Namanya disebut dalam QS Al-Baqarah: 98.
+ISRAFIL|Malaikat peniup sangkakala|Tiupannya menandai datangnya hari kiamat dan hari kebangkitan.
+IZRAIL|Malaikat pencabut nyawa|Al-Qur'an menyebutnya Malakul Maut (QS As-Sajdah: 11). Nama Izrail populer dalam tradisi.
+MUNKAR|Malaikat penanya di alam kubur|Bersama Nakir bertanya: siapa Tuhanmu, apa agamamu, siapa nabimu.
+NAKIR|Pasangan Munkar di alam kubur|Pertanyaan kubur hanya bisa dijawab dengan iman dan amal saleh.
+RAQIB|Malaikat pencatat amal|Raqib dan Atid berasal dari QS Qaf: 18: setiap ucapan selalu diawasi dan dicatat.
+ATID|Malaikat yang selalu siap mencatat|Dalam pelajaran agama di Indonesia, Atid dikenal sebagai pencatat amal buruk.
+MALIK|Malaikat penjaga neraka|Namanya disebut dalam QS Az-Zukhruf: 77.
+RIDWAN|Malaikat penjaga surga|Ridwan juga berarti keridaan Allah, nikmat terbesar penghuni surga (QS At-Taubah: 72).
+#iman|Kitab & waktu shalat
+TAURAT|Kitab yang diturunkan kepada Nabi Musa|Al-Qur'an menyebutnya mengandung petunjuk dan cahaya (QS Al-Maidah: 44).
+ZABUR|Kitab yang diturunkan kepada Nabi Daud|Disebut dalam QS An-Nisa: 163.
+INJIL|Kitab yang diturunkan kepada Nabi Isa|Al-Qur'an menyebut Injil membenarkan Taurat (QS Al-Maidah: 46).
+QURAN|Kitab terakhir untuk seluruh manusia|Diturunkan berangsur-angsur selama sekitar 23 tahun, terdiri dari 114 surah.
+SUBUH|Shalat sebelum matahari terbit|2 rakaat. Dua rakaat sunnah sebelumnya lebih baik dari dunia dan isinya (HR Muslim).
+ZUHUR|Shalat setelah matahari tergelincir|4 rakaat. Pada hari Jumat, laki-laki menggantinya dengan shalat Jumat.
+ASHAR|Shalat di sore hari|4 rakaat. Banyak riwayat menyebutnya shalat wustha (QS Al-Baqarah: 238).
+MAGHRIB|Shalat setelah matahari terbenam|Satu-satunya shalat wajib dengan 3 rakaat.
+ISYA|Shalat saat malam telah gelap|4 rakaat. Shalat witir dikerjakan setelahnya.
+DHUHA|Shalat sunnah di pagi hari|Dikerjakan setelah matahari naik hingga menjelang zuhur, minimal 2 rakaat.
+#iman|Ibadah sehari-hari
+WUDHU|Bersuci sebelum shalat|Anggota wudhu yang wajib dibasuh disebut dalam QS Al-Maidah: 6.
+ADZAN|Panggilan untuk shalat|Bilal bin Rabah adalah muazin pertama yang ditunjuk Nabi.
+IQAMAH|Seruan tanda shalat segera dimulai|Lafaznya mirip adzan, dengan tambahan "qad qamatish shalah".
+DOA|Inti dari ibadah|"Berdoalah kepada-Ku, niscaya Aku perkenankan" (QS Ghafir: 60).
+ZIKIR|Mengingat Allah|Hati menjadi tenteram dengan mengingat Allah (QS Ar-Ra'd: 28).
+SEDEKAH|Pemberian yang tidak terbatas waktu dan jumlah|Senyum kepada saudaramu pun bernilai sedekah (HR Tirmidzi).
+INFAK|Mengeluarkan harta di jalan Allah|Perumpamaannya seperti sebutir benih yang menumbuhkan tujuh tangkai (QS Al-Baqarah: 261).
+QURBAN|Menyembelih hewan di Idul Adha|Dilakukan pada 10 Dzulhijjah dan hari-hari tasyrik (11–13 Dzulhijjah).
+AQIQAH|Syukuran atas kelahiran anak|Dianjurkan pada hari ketujuh, bersama mencukur rambut dan memberi nama.
+UMRAH|Ibadah ke Ka'bah yang bisa dilakukan kapan saja|Rukunnya: ihram, thawaf, sa'i, dan tahallul.
+#iman|Akhlak mulia
+JUJUR|Berkata dan berbuat benar|Allah menyuruh kita bersama orang-orang yang jujur (QS At-Taubah: 119).
+SABAR|Tabah saat diuji|Allah bersama orang-orang yang sabar (QS Al-Baqarah: 153).
+SYUKUR|Berterima kasih atas nikmat Allah|Jika kamu bersyukur, niscaya Allah menambah nikmat-Nya (QS Ibrahim: 7).
+IKHLAS|Beramal hanya karena Allah|Manusia diperintah beribadah dengan memurnikan ketaatan kepada-Nya (QS Al-Bayyinah: 5).
+AMANAH|Dapat dipercaya|Allah menyuruh menyampaikan amanah kepada yang berhak (QS An-Nisa: 58).
+TAWADHU|Rendah hati, tidak sombong|Hamba Ar-Rahman berjalan di bumi dengan rendah hati (QS Al-Furqan: 63).
+TAWAKAL|Berserah kepada Allah setelah berusaha|Siapa bertawakal kepada Allah, Allah akan mencukupinya (QS Ath-Thalaq: 3).
+QANAAH|Merasa cukup dengan pemberian Allah|Kaya yang sebenarnya adalah kaya hati (HR Bukhari dan Muslim).
+ADIL|Menempatkan sesuatu pada tempatnya|Allah menyuruh berlaku adil dan berbuat kebajikan (QS An-Nahl: 90).
+IHSAN|Beribadah seakan-akan melihat Allah|Dijelaskan Nabi dalam hadits Jibril (HR Muslim).
+#iman|Ramadhan & hari raya
+SAHUR|Makan sebelum fajar untuk berpuasa|Nabi bersabda bahwa dalam sahur ada keberkahan (HR Bukhari dan Muslim).
+IFTAR|Berbuka puasa saat maghrib|Disunnahkan menyegerakan berbuka, dan Nabi biasa berbuka dengan kurma.
+TARAWIH|Shalat malam khusus bulan Ramadhan|Dikerjakan setelah shalat Isya, sendiri atau berjamaah.
+WITIR|Shalat penutup malam dengan rakaat ganjil|Nabi menganjurkan menjadikan witir sebagai akhir shalat malam.
+TADARUS|Membaca Al-Qur'an bersama-sama|Jibril menemui Nabi setiap malam Ramadhan untuk mengulang bacaan Al-Qur'an.
+ITIKAF|Berdiam di masjid untuk beribadah|Nabi beriktikaf pada sepuluh malam terakhir Ramadhan.
+FITRAH|Zakat yang dikeluarkan sebelum shalat Id|Besarnya satu sha' makanan pokok, sekitar 2,5 kg beras per orang.
+TAKBIR|Ucapan "Allahu Akbar"|Dikumandangkan pada malam dan hari raya sebagai tanda syukur.
+IDULFITRI|Hari raya pada 1 Syawal|Dirayakan setelah sebulan berpuasa Ramadhan.
+IDULADHA|Hari raya kurban, 10 Dzulhijjah|Bertepatan dengan ibadah haji dan mengenang ketaatan Nabi Ibrahim.
+#asma|Asmaul Husna I
+RAHMAN|Ar-..., Maha Pengasih|Kasih sayang-Nya meliputi seluruh makhluk di dunia.
+RAHIM|Ar-..., Maha Penyayang|Bersama Ar-Rahman, nama ini disebut dalam basmalah.
+MALIK|Al-..., Maha Merajai|Allah Raja sejati yang memiliki segala sesuatu (QS Al-Hasyr: 23).
+QUDDUS|Al-..., Maha Suci|Suci dari segala kekurangan (QS Al-Jumu'ah: 1).
+SALAM|As-..., Maha Pemberi Keselamatan|Ucapan "assalamu'alaikum" berasal dari kata yang sama.
+MUMIN|Al-..., Maha Pemberi Rasa Aman|Disebut dalam QS Al-Hasyr: 23.
+AZIZ|Al-..., Maha Perkasa|Sering disebut berpasangan dengan Al-Hakim, Maha Bijaksana.
+KHALIQ|Al-..., Maha Pencipta|Menciptakan segala sesuatu dari tiada (QS Al-Hasyr: 24).
+GHAFFAR|Al-..., Maha Pengampun|Nabi Nuh menyeru kaumnya beristighfar karena Allah Maha Pengampun (QS Nuh: 10).
+RAZZAQ|Ar-..., Maha Pemberi Rezeki|Disebut dalam QS Adz-Dzariyat: 58.
+#asma|Asmaul Husna II
+JABBAR|Al-..., Maha Kuasa, kehendak-Nya pasti terlaksana|Disebut dalam QS Al-Hasyr: 23.
+WAHHAB|Al-..., Maha Pemberi Karunia|Disebut dalam doa di QS Ali Imran: 8.
+FATTAH|Al-..., Maha Pembuka pintu rahmat|Disebut dalam QS Saba': 26.
+ALIM|Al-..., Maha Mengetahui|Ilmu Allah meliputi yang tampak dan yang tersembunyi.
+SAMI|As-..., Maha Mendengar|Allah mendengar setiap doa, bahkan bisikan hati.
+BASHIR|Al-..., Maha Melihat|Tidak ada yang luput dari penglihatan Allah.
+HAKIM|Al-..., Maha Bijaksana|Setiap ketetapan Allah mengandung hikmah.
+LATIF|Al-..., Maha Lembut|Disebut dalam QS Al-An'am: 103.
+KHABIR|Al-..., Maha Teliti|Allah mengetahui hakikat segala sesuatu.
+HALIM|Al-..., Maha Penyantun|Allah tidak tergesa-gesa menghukum hamba yang berdosa.
+#asma|Asmaul Husna III
+GHAFUR|Al-..., Maha Pengampun, sering bergandeng dengan Ar-Rahim|Nama ini banyak sekali disebut dalam Al-Qur'an.
+SYAKUR|Asy-..., Maha Membalas kebaikan|Amal yang sedikit dibalas Allah dengan pahala berlipat.
+KARIM|Al-..., Maha Mulia lagi Maha Pemurah|Disebut dalam QS Al-Infithar: 6.
+WADUD|Al-..., Maha Mengasihi|Disebut dalam QS Al-Buruj: 14.
+HAQQ|Al-..., Maha Benar|Allah adalah kebenaran yang mutlak (QS Al-Hajj: 6).
+QAWIY|Al-..., Maha Kuat|Kekuatan Allah tidak pernah berkurang.
+HAMID|Al-..., Maha Terpuji|Disebut dalam shalawat Ibrahimiyah: "innaka Hamidun Majid".
+AHAD|Al-..., Maha Esa|Disebut dalam ayat pertama surah Al-Ikhlas.
+SHAMAD|Ash-..., tempat bergantung segala sesuatu|Disebut dalam ayat kedua surah Al-Ikhlas.
+TAWWAB|At-..., Maha Penerima Tobat|Allah menerima tobat hamba yang kembali kepada-Nya.
+#sejarah|Baitul Maqdis & Palestina
+AQSHA|Kiblat pertama umat Islam|Tujuan Isra Nabi Muhammad (QS Al-Isra: 1), salah satu dari tiga masjid yang dianjurkan untuk dikunjungi.
+QUDS|Nama Arab kota Baitul Maqdis|Al-Quds berarti "Yang Suci".
+SAKHRAH|Batu besar di bawah kubah emas|Kubah Shakhrah dibangun pada masa Khalifah Abdul Malik bin Marwan sekitar tahun 691 M.
+BURAQ|Kendaraan Nabi saat Isra|Tembok barat Masjid Al-Aqsha disebut Tembok Buraq, tempat Buraq ditambatkan.
+PALESTINA|Negeri yang diberkahi|Al-Qur'an menyebut sekeliling Al-Aqsha sebagai negeri yang diberkahi (QS Al-Isra: 1).
+GAZA|Kota pesisir yang dijuluki Ghazzah Hasyim|Di sana terdapat makam Hasyim bin Abdu Manaf, kakek buyut Nabi Muhammad.
+KHALIL|Kota makam Nabi Ibrahim|Al-Khalil (Hebron) dinamai dari gelar Nabi Ibrahim, Khalilullah.
+NABLUS|Kota tua yang terkenal dengan sabunnya|Nablus terkenal dengan sabun minyak zaitun dan kue kunafah.
+YAFA|Kota pelabuhan tua yang terkenal dengan jeruknya|Jeruk Yafa dulu terkenal dan diekspor ke berbagai negara.
+AKKA|Kota benteng di tepi laut|Tembok Akka bertahan dari pengepungan pasukan Napoleon pada tahun 1799.
+#sejarah|Tanah Haram
+MAKKAH|Kota kelahiran Nabi Muhammad|Di sinilah Masjidil Haram dan Ka'bah, kiblat umat Islam.
+MADINAH|Kota tujuan hijrah Nabi|Dahulu bernama Yatsrib, kini tempat Masjid Nabawi.
+KABAH|Kiblat umat Islam|Fondasinya ditinggikan oleh Nabi Ibrahim dan Ismail (QS Al-Baqarah: 127).
+HIRA|Gua tempat wahyu pertama turun|Terletak di Jabal Nur, dekat Makkah.
+TSUR|Gua persembunyian saat hijrah|Nabi dan Abu Bakar bersembunyi di sini selama tiga malam.
+QUBA|Masjid pertama yang dibangun Nabi|Shalat di Masjid Quba bernilai seperti umrah (HR Tirmidzi).
+ARAFAH|Padang tempat wukuf saat haji|Wukuf di Arafah pada 9 Dzulhijjah adalah inti ibadah haji.
+MINA|Tempat melontar jumrah|Jamaah haji bermalam di Mina pada hari-hari tasyrik.
+MUZDALIFAH|Tempat mengumpulkan kerikil jumrah|Jamaah bermalam di sini setelah wukuf di Arafah.
+THAIF|Kota yang menolak dakwah Nabi|Meski dilempari batu, Nabi justru mendoakan kebaikan bagi penduduknya.
+#sejarah|Peristiwa sirah
+HIJRAH|Perpindahan Nabi dari Makkah ke Madinah|Terjadi tahun 622 M dan menjadi awal kalender Hijriyah.
+MIRAJ|Naiknya Nabi ke Sidratul Muntaha|Dalam peristiwa ini shalat lima waktu diwajibkan.
+BADAR|Perang besar pertama, 17 Ramadhan 2 H|Sekitar 313 pasukan Muslim mengalahkan sekitar 1.000 pasukan Quraisy.
+UHUD|Perang di kaki gunung dekat Madinah|Pelajaran tentang ketaatan, saat pasukan pemanah meninggalkan posnya.
+KHANDAQ|Perang parit|Disebut juga Perang Ahzab. Parit digali atas usulan Salman Al-Farisi.
+KHAIBAR|Benteng yang dibuka tahun 7 H|Ali bin Abi Thalib memimpin pembukaan benteng Khaibar.
+HUDAIBIYAH|Perjanjian damai tahun 6 H|Al-Qur'an menyebutnya kemenangan yang nyata (QS Al-Fath: 1).
+FATHUMAKKAH|Pembebasan Makkah tahun 8 H|Nabi memaafkan penduduk Makkah dan membersihkan Ka'bah dari berhala.
+HUNAIN|Perang setelah Fathu Makkah|Disebut dalam QS At-Taubah: 25, pelajaran agar tidak bangga dengan jumlah.
+TABUK|Ekspedisi terakhir Nabi, tahun 9 H|Utsman bin Affan menyumbang besar untuk membekali pasukan ini.
+#sejarah|Bulan Hijriyah
+MUHARRAM|Bulan pertama tahun Hijriyah|Salah satu dari empat bulan haram. Puasa Asyura dikerjakan pada 10 Muharram.
+SAFAR|Bulan kedua tahun Hijriyah|Islam mengajarkan bahwa tidak ada bulan yang membawa sial.
+RABIULAWAL|Bulan kelahiran Nabi Muhammad|Bulan ketiga. Nabi juga tiba di Madinah saat hijrah pada bulan ini.
+RAJAB|Bulan ketujuh, termasuk bulan haram|Empat bulan haram: Dzulqa'dah, Dzulhijjah, Muharram, dan Rajab.
+SYABAN|Bulan sebelum Ramadhan|Bulan kedelapan. Nabi banyak berpuasa sunnah pada bulan ini.
+RAMADHAN|Bulan puasa wajib|Bulan kesembilan, bulan diturunkannya Al-Qur'an (QS Al-Baqarah: 185).
+SYAWAL|Bulan Idul Fitri|Bulan kesepuluh. Dianjurkan puasa enam hari setelah hari raya.
+DZULQADAH|Bulan kesebelas, termasuk bulan haram|Salah satu bulan haji, saat jamaah mulai berangkat ke Tanah Suci.
+DZULHIJJAH|Bulan ibadah haji dan kurban|Bulan kedua belas. Sepuluh hari pertamanya sangat utama untuk beramal.
+HIJRIYAH|Kalender Islam berdasarkan peredaran bulan|Ditetapkan pada masa Khalifah Umar. Setahun terdiri dari 12 bulan (QS At-Taubah: 36).
+#sejarah|Kota peradaban Islam
+BAGHDAD|Ibu kota Abbasiyah di tepi Sungai Tigris|Didirikan Khalifah Al-Manshur tahun 762 M, tempat berdirinya Baitul Hikmah.
+DAMASKUS|Ibu kota kekhalifahan Umayyah|Di sini berdiri Masjid Umawi, salah satu masjid besar tertua di dunia.
+KAIRO|Kota tempat Universitas Al-Azhar|Al-Azhar berdiri pada abad ke-10 dan masih mengajar hingga kini.
+CORDOBA|Pusat ilmu di Andalusia|Masjid Cordoba terkenal dengan ratusan tiang dan lengkung merah-putihnya.
+ISTANBUL|Kota yang dibebaskan Muhammad Al-Fatih|Dahulu bernama Konstantinopel, dibebaskan pada tahun 1453 M.
+SAMARKAND|Kota jalur sutra di Asia Tengah|Ulugh Beg membangun observatorium bintang di sini pada abad ke-15.
+BUKHARA|Kota asal Imam Al-Bukhari|Pusat ilmu di Asia Tengah, kini berada di Uzbekistan.
+GRANADA|Kota istana Alhambra|Kerajaan Muslim terakhir di Andalusia, bertahan hingga tahun 1492 M.
+FEZ|Kota tempat Universitas Al-Qarawiyyin|Al-Qarawiyyin didirikan Fatimah Al-Fihri pada tahun 859 M.
+TIMBUKTU|Kota ilmu di tepi Gurun Sahara|Terkenal dengan Masjid Sankore dan ribuan naskah kuno.
+`;
+const BOXES=[];
+RAW.trim().split('\n').forEach(l=>{if(l[0]==='#'){const[c,n]=l.slice(1).split('|');BOXES.push({c,n,w:[]})}else if(l.trim()){const[w,h,f]=l.split('|');BOXES.at(-1).w.push({w,h,f})}});
+const MODES={
+ mudah:{lbl:'Mudah',base:8,lim:180,dirs:[[0,1],[1,0]]},
+ sedang:{lbl:'Sedang',base:10,lim:240,dirs:[[0,1],[1,0],[1,1],[-1,1]]},
+ sulit:{lbl:'Sulit',base:12,lim:360,dirs:[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]]},
+ santai:{lbl:'Santai',base:8,lim:0,dirs:[[0,1],[1,0]]}
+};
+const FILL='AAAAIIIUUUEEOHHLMNNRRSSKTTBDYQZFJWG';
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function gen(bi,mode,seed){
+  const ws=BOXES[bi].w.map(x=>x.w),M=MODES[mode];
+  const tot=ws.reduce((a,w)=>a+w.length,0),lon=Math.max(...ws.map(w=>w.length));
+  let n=Math.max(M.base,lon,Math.ceil(Math.sqrt(tot*1.45)));
+  const ord=ws.map((w,i)=>i).sort((a,b)=>ws[b].length-ws[a].length);
+  for(;;n++){
+    for(let at=0;at<300;at++){
+      const R=rng(seed+at*7919+n*31),g=new Array(n*n).fill(''),pl=[];let ok=true;
+      for(const i of ord){
+        const w=ws[i],L=w.length;let put=false;
+        for(let t=0;t<300&&!put;t++){
+          const d=M.dirs[Math.floor(R()*M.dirs.length)],r=Math.floor(R()*n),c=Math.floor(R()*n);
+          const er=r+d[0]*(L-1),ec=c+d[1]*(L-1);
+          if(er<0||er>=n||ec<0||ec>=n)continue;
+          let fit=true;
+          for(let k=0;k<L;k++){const ch=g[(r+d[0]*k)*n+c+d[1]*k];if(ch&&ch!==w[k]){fit=false;break}}
+          if(!fit)continue;
+          for(let k=0;k<L;k++)g[(r+d[0]*k)*n+c+d[1]*k]=w[k];
+          pl[i]={r,c,dr:d[0],dc:d[1]};put=true;
+        }
+        if(!put){ok=false;break}
+      }
+      if(ok){for(let k=0;k<g.length;k++)if(!g[k])g[k]=FILL[Math.floor(R()*FILL.length)];return{n,g,pl,ws}}
+    }
+  }
+}
+//GEN-END
+const LAMP=['#2fb3aa','#e07b4f','#8fbf4a','#a98ad8','#5aaef0','#e8b33c','#e46f93','#47c79c','#cf8f44','#7f9ff0'];
+const STAR='<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>';
+const KHATAM='M12 1l3.2 4.3 5.3-.8-.8 5.3L23 12l-4.3 3.2.8 5.3-5.3-.8L12 23l-3.2-4.3-5.3.8.8-5.3L1 12l4.3-3.2-.8-5.3 5.3.8z';
+const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=x=>String(x).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fdate=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MONTHS.at(m-1)+' '+y};
+const mmss=t=>Math.floor(t/60)+':'+pad(t%60);
+const stars=(k,sz)=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz}"`:''} aria-hidden="true" fill="${i<k?'#f0a81c':'none'}" stroke="#f0a81c" stroke-width="1.6">${STAR}</svg>`).join('');
+const main=document.getElementById('main');
+let S,cur,drag=null,anchor=null,ac=null,flashT=0;
+const sizeBoard=()=>{const b=document.getElementById('board');if(b&&cur&&b.clientWidth)b.style.setProperty('--cell',b.clientWidth/cur.n+'px')};
+const ro=new ResizeObserver(sizeBoard);
+
+function fresh(){return{v:2,mode:'mudah',sound:true,view:'play',prog:{},coll:{},days:[],daily:{},nh:0,bdg:{},g:null}}
+function load(){try{const x=JSON.parse(localStorage.getItem('kalimah-v2'));if(x&&x.v===2)return x}catch(e){}return null}
+function save(){try{localStorage.setItem('kalimah-v2',JSON.stringify(S))}catch(e){}}
+const unlocked=i=>i===0||BOXES[i-1].c!==BOXES[i].c||!!(S.prog[i-1]&&S.prog[i-1].done);
+
+function newGame(b,daily){
+  const mode=daily?'sedang':S.mode;
+  const seed=daily?hash('kalimah'+today()):(Date.now()%2147483647);
+  S.g={b,mode,seed,daily:!!daily,day:daily?today():null,found:[],used:0,left:3,t:0,done:false,last:-1,stars:0};
+  cur=gen(b,mode,seed);anchor=null;S.view='play';save();render();
+}
+function snd(type){
+  if(!S.sound)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    const notes={ok:[660,880],bad:[196],done:[523,659,784,1047],tap:[440]}[type]||[440];
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type=type==='bad'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(type==='tap'?.04:.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)});
+  }catch(e){}
+}
+
+function render(){
+  for(const v of['play','peta','koleksi','lencana'])document.getElementById('nav-'+v).classList.toggle('on',S.view===v&&!(v==='play'&&S.g&&S.g.daily));
+  document.getElementById('nav-daily').classList.toggle('on',S.view==='play'&&!!(S.g&&S.g.daily));
+  document.getElementById('nav-sound').innerHTML=S.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  document.getElementById('nav-sound').setAttribute('aria-label',S.sound?'Matikan suara':'Nyalakan suara');
+  if(S.view==='peta')return renderPeta();
+  if(S.view==='koleksi')return renderKoleksi();
+  if(S.view==='lencana')return renderLencana();
+  renderPlay();
+}
+
+function renderPlay(){
+  const g=S.g,B=BOXES[g.b],C=CATS[B.c],M=MODES[g.mode];
+  const head=g.daily?`<span class="kota" style="color:${C.col}"><i style="background:${C.col}"></i>Tantangan Harian · ${fdate(g.day)}</span>`:`<span class="kota" style="color:${C.col}"><i style="background:${C.col}"></i>${esc(C.kota)} · Box ${g.b+1} dari ${BOXES.length}</span>`;
+  const segs=Object.keys(MODES).map(m=>`<button data-act="mode" data-m="${m}" class="${g.mode===m?'on':''}" ${g.daily?'disabled':''}>${MODES[m].lbl}</button>`).join('');
+  const orn=k=>`<svg class="orn ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${KHATAM}" fill="#f0a81c" stroke="#8a5a00" stroke-width=".8"/><circle cx="12" cy="12" r="3.6" fill="#fff"/></svg>`;
+  main.innerHTML=`
+  <div class="phead">
+    <div>${head}<h1>${esc(B.n)}</h1></div>
+    <div class="ctl"><div class="seg" role="group" aria-label="Tingkat kesulitan">${segs}</div>
+      <div class="clock" id="clock"></div></div>
+  </div>
+  <div class="play">
+    <div class="frame">${orn('a')+orn('b')+orn('c')+orn('d')}<div class="board" id="board" style="--n:${cur.n}" aria-label="Papan huruf ${cur.n} kali ${cur.n}">
+      <div class="tiles" id="tiles">${cur.g.map(()=>'<i></i>').join('')}</div>
+      <svg class="marks" id="marks" viewBox="0 0 ${cur.n} ${cur.n}" preserveAspectRatio="none"></svg>
+      <div class="letters">${cur.g.map(ch=>`<b>${ch}</b>`).join('')}</div>
+    </div></div>
+    <aside class="side"><div id="done"></div>
+      <section class="card"><div class="prog" id="prog"></div><div class="bar"><i id="pbar"></i></div><ul class="wl ${g.mode==='sulit'?'clue':''}" id="wl"></ul></section>
+      <section class="card fact" id="fact"></section>
+      <section class="card"><h2>Bantuan</h2><div class="hints" id="hints"></div>
+        <div class="hrow"><span id="hleft"></span><button class="lnk" data-act="restart">Acak ulang box</button></div></section>
+    </aside>
+  </div>`;
+  sizeBoard();ro.disconnect();ro.observe(document.getElementById('board'));drawMarks();renderSide();renderClock();renderDone();
+}
+function renderSide(){
+  const g=S.g,B=BOXES[g.b],fs=new Map(g.found.map(f=>[f.i,f]));
+  document.getElementById('prog').innerHTML=`<span>${g.found.length} dari 10 kata</span><small>${g.mode==='sulit'?'Mode Sulit: cari dari petunjuk':'Seret dari huruf pertama ke terakhir'}</small>`;
+  document.getElementById('pbar').style.width=g.found.length*10+'%';
+  document.getElementById('wl').innerHTML=B.w.map((x,i)=>{const f=fs.has(i),dot=`<span class="dot" style="${f?'background:'+LAMP[i]:''}"></span>`;
+    if(g.mode==='sulit')return`<li class="${f?'f':''}">${dot}<span>${f?`<em>${x.w}</em> · `:''}${esc(x.h)}</span></li>`;
+    return`<li class="${f?'f':''}">${dot}${x.w}</li>`}).join('');
+  const fc=document.getElementById('fact');
+  if(g.last<0)fc.innerHTML=`<span class="tag">Kartu ilmu</span><h3>Selamat datang</h3><p>Seret jari atau mouse dari huruf pertama sampai huruf terakhir sebuah kata. Bisa juga ketuk huruf pertama, lalu ketuk huruf terakhir. Setiap kata yang ditemukan membuka satu kartu ilmu.</p>`;
+  else{const x=B.w[g.last],C=CATS[B.c];fc.innerHTML=`<span class="tag"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${LAMP[g.last]}"></span>${esc(C.lbl)} · kartu ${g.found.length} dari 10</span><h3>${x.w}</h3><p>${esc(x.f)}</p>`;fc.classList.remove('pop');void fc.offsetWidth;fc.classList.add('pop')}
+  const dis=g.left<1||g.done?'disabled':'';
+  document.getElementById('hints').innerHTML=`<button class="hb" data-act="hint" data-h="kilau" ${dis}>Kilau<small>huruf pertama</small></button><button class="hb" data-act="hint" data-h="arah" ${dis}>Arah<small>dua huruf awal</small></button><button class="hb" data-act="hint" data-h="buka" ${dis}>Buka<small>satu kata</small></button>`;
+  document.getElementById('hleft').textContent=g.left+' bantuan tersisa'+(g.mode!=='santai'?' · 3 bintang: tanpa bantuan, di bawah '+mmss(MODES[g.mode].lim):'');
+}
+function renderClock(){
+  const g=S.g,el=document.getElementById('clock');if(!el)return;
+  if(g.mode==='santai'){el.innerHTML='Santai <small>tanpa waktu</small>';return}
+  el.innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${mmss(g.t)} <small>target 3 bintang ${mmss(MODES[g.mode].lim)}</small>`;
+}
+function drawMarks(sel,cls){
+  const g=S.g,el=document.getElementById('marks');if(!el)return;
+  const ln=(a,z,col,op,c)=>`<line class="${c||''}" x1="${a[1]+.5}" y1="${a[0]+.5}" x2="${z[1]+.5}" y2="${z[0]+.5}" stroke="${col}" stroke-opacity="${op}" stroke-width=".74"/>`;
+  let h=g.found.map(f=>ln(f.a,f.z,LAMP[f.i],.62)).join('');
+  if(sel&&sel.length)h+=ln(sel[0],sel.at(-1),cls==='bad'?'#e0504a':'#f0a81c',.55,cls);
+  el.innerHTML=h;
+  const t=document.getElementById('tiles');if(t)[...t.children].forEach((e,k)=>e.classList.toggle('anchor',!!anchor&&k===anchor[0]*cur.n+anchor[1]));
+}
+function renderDone(){
+  const g=S.g,el=document.getElementById('done');if(!el)return;
+  if(!g.done){el.innerHTML='';return}
+  const B=BOXES[g.b],nx=(g.b+1)%BOXES.length;
+  const sh=shareText();
+  el.innerHTML=`<div class="done"><div>
+    <h2>${g.daily?'Tantangan selesai':'Box selesai'}</h2>
+    ${g.mode==='santai'?'<p style="margin-top:10px">Mode santai, tanpa bintang. Masya Allah, 10 kata ditemukan.</p>':`<div class="stars">${stars(g.stars)}</div><p>Waktu ${mmss(g.t)} · ${g.used?g.used+' bantuan dipakai':'tanpa bantuan'}</p>`}
+    <div class="chips">${B.w.map((x,i)=>`<span style="color:${LAMP[i]}">${x.w}</span>`).join('')}</div>
+    <div class="btns">${g.daily?'':`<button class="pb" data-act="box" data-b="${nx}">Box berikutnya</button>`}<button class="pb alt" data-act="restart">Main lagi</button><button class="pb alt" data-act="view" data-v="peta">Peta Rihlah</button></div>
+    <div class="share"><textarea id="shtx" readonly aria-label="Teks untuk dibagikan">${esc(sh)}</textarea><button class="pb alt" data-act="copy" id="cpy">Salin untuk WhatsApp</button></div>
+  </div></div>`;
+}
+function shareText(){
+  const g=S.g,B=BOXES[g.b];
+  return `Kalimah · ${g.daily?'Tantangan Harian '+fdate(g.day):'Box '+B.n}\n${g.daily?'Box: '+B.n+'\n':''}10/10 kata ${g.mode==='santai'?'(mode santai)':'dalam '+mmss(g.t)+' '+'★'.repeat(g.stars)+'☆'.repeat(3-g.stars)}\nCari katanya, kenali kisahnya.`;
+}
+
+function cellAt(e){
+  const b=document.getElementById('board'),r=b.getBoundingClientRect(),s=r.width/cur.n;
+  const cl=v=>Math.max(0,Math.min(cur.n-1,Math.floor(v)));
+  return[cl((e.clientY-r.top)/s),cl((e.clientX-r.left)/s)];
+}
+function line(a,z){
+  const dr=z[0]-a[0],dc=z[1]-a[1];if(!dr&&!dc)return[a];
+  const o=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),sr=Math.round(Math.sin(o*Math.PI/4)),sc=Math.round(Math.cos(o*Math.PI/4));
+  const len=Math.max(Math.abs(dr),Math.abs(dc)),p=[];
+  for(let k=0;k<=len;k++){const r=a[0]+sr*k,c=a[1]+sc*k;if(r<0||c<0||r>=cur.n||c>=cur.n)break;p.push([r,c])}
+  return p;
+}
+function check(path){
+  const g=S.g;if(path.length<2){drawMarks();return}
+  const s=path.map(([r,c])=>cur.g[r*cur.n+c]).join(''),rv=[...s].reverse().join('');
+  const have=new Set(g.found.map(f=>f.i));
+  const i=cur.ws.findIndex((w,k)=>!have.has(k)&&(w===s||w===rv));
+  if(i<0){snd('bad');drawMarks(path,'bad');clearTimeout(flashT);flashT=setTimeout(()=>drawMarks(),380);return}
+  found(i,path[0],path.at(-1));
+}
+function found(i,a,z){
+  const g=S.g;g.found.push({i,a,z});g.last=i;S.coll[g.b+':'+i]=1;
+  const d=today();if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-90)}
+  if(g.found.length===10)finish();else snd('ok');
+  save();drawMarks();renderSide();renderDone();
+  if(g.done)document.getElementById('done').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function finish(){
+  const g=S.g;g.done=true;
+  g.stars=g.mode==='santai'?0:g.used?1:(g.t<=MODES[g.mode].lim?3:2);
+  if(g.daily){const o=S.daily[g.day];if(!o||g.stars>o.stars||(g.stars===o.stars&&g.t<o.t))S.daily[g.day]={t:g.t,stars:g.stars,b:g.b}}
+  else{const o=S.prog[g.b]||{};S.prog[g.b]={done:true,stars:Math.max(o.stars||0,g.stars),best:g.mode==='santai'?o.best:Math.min(o.best||1e9,g.t)}}
+  S.nh=g.used?0:(S.nh||0)+1;if(S.nh>=5)S.bdg.nh=1;
+  snd('done');
+}
+function hint(h){
+  const g=S.g;if(g.left<1||g.done)return;
+  const have=new Set(g.found.map(f=>f.i)),open=cur.ws.map((w,i)=>i).filter(i=>!have.has(i));if(!open.length)return;
+  const i=open[Math.floor(Math.random()*open.length)],p=cur.pl[i];
+  g.left--;g.used++;
+  if(h==='buka'){const L=cur.ws[i].length;found(i,[p.r,p.c],[p.r+p.dr*(L-1),p.c+p.dc*(L-1)]);return}
+  const cells=h==='kilau'?[[p.r,p.c]]:[[p.r,p.c],[p.r+p.dr,p.c+p.dc]];
+  const t=document.getElementById('tiles');
+  cells.forEach(([r,c])=>{const e=t.children[r*cur.n+c];e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')});
+  snd('tap');save();renderSide();
+}
+
+function renderPeta(){
+  const done=Object.values(S.prog).filter(p=>p.done).length,st=Object.values(S.prog).reduce((a,p)=>a+(p.stars||0),0);
+  const cats=Object.keys(CATS).map(k=>{const C=CATS[k];
+    const rows=BOXES.map((B,i)=>({B,i})).filter(x=>x.B.c===k).map(({B,i})=>{const p=S.prog[i],ok=unlocked(i);
+      return`<button class="bx" data-act="box" data-b="${i}" ${ok?'':'disabled'}><span class="no">${i+1}</span><span class="nm">${esc(B.n)}${ok?'':'<br><span class="lk">Selesaikan box sebelumnya</span>'}</span><span class="st">${p&&p.done?stars(p.stars):''}</span></button>`}).join('');
+    return`<article class="city"><header style="color:${C.col}"><svg viewBox="0 0 48 48" aria-hidden="true">${C.ico}</svg><div><h2>${esc(C.kota)}</h2><small>${esc(C.lbl)}</small></div><span class="ar" lang="ar" style="color:${C.col}">${C.ar}</span></header>${rows}</article>`}).join('');
+  main.innerHTML=`<div class="vh"><div><h1>Peta Rihlah</h1><p>Tujuh kota, ${BOXES.length} box. Box berikutnya di setiap kota terbuka setelah box sebelumnya selesai.</p></div><div class="clock">${done}/${BOXES.length} box <small>${st}/${BOXES.length*3} bintang</small></div></div><div class="cities">${cats}</div>`;
+}
+function renderKoleksi(){
+  const tot=Object.keys(S.coll).length;
+  const secs=Object.keys(CATS).map(k=>{const C=CATS[k],items=[];let all=0;
+    BOXES.forEach((B,bi)=>{if(B.c!==k)return;B.w.forEach((x,i)=>{all++;if(S.coll[bi+':'+i])items.push(`<li><b>${x.w}</b><span>${esc(x.f)}</span></li>`)})});
+    return`<section><h2><span style="color:${C.col}">${esc(C.lbl)}</span><small>${items.length} dari ${all} kartu</small></h2>${items.length?`<ul class="kl">${items.join('')}</ul>`:'<p class="note">Belum ada kartu di kategori ini. Temukan katanya di Peta Rihlah.</p>'}</section>`}).join('');
+  main.innerHTML=`<div class="vh"><div><h1>Koleksi Ilmu</h1><p>Setiap kata yang ditemukan menjadi kartu di buku saku ini.</p></div><div class="clock">${tot}/${BOXES.length*10} <small>kartu terkumpul</small></div></div><div class="kol">${secs}</div>`;
+}
+function streak(){const ds=[...S.days].sort();let best=0,run=0,prev=null;for(const d of ds){const t=Date.parse(d+'T00:00:00Z')/864e5;run=prev!==null&&t-prev===1?run+1:1;best=Math.max(best,run);prev=t}return best}
+function renderLencana(){
+  const P=i=>S.prog[i]&&S.prog[i].done;
+  const allC=c=>BOXES.every((B,i)=>B.c!==c||P(i)),aq=S.prog[BOXES.findIndex(B=>B.n.startsWith('Baitul Maqdis'))];
+  const L=[
+    ['Sahabat Para Nabi','Selesaikan semua box Nabi & Rasul',allC('nabi'),'#5fb246'],
+    ['Hafiz Kecil','Selesaikan semua box Surah Al-Qur\'an',allC('quran'),'#f2b632'],
+    ['Penjaga Al-Aqsha','Raih 3 bintang di box Baitul Maqdis & Palestina',!!(aq&&aq.stars===3),'#e2764a'],
+    ['Tanpa Bantuan','Selesaikan 5 box berturut-turut tanpa bantuan',!!S.bdg.nh,'#4aa3e8'],
+    ['Istiqamah','Bermain 7 hari berturut-turut',streak()>=7,'#a07be0']];
+  main.innerHTML=`<div class="vh"><div><h1>Lencana</h1><p>Penghargaan tanpa nilai uang. Tidak ada koin, tidak ada iklan.</p></div><div class="clock">${L.filter(x=>x[2]).length}/5 <small>lencana</small></div></div>
+  <div class="badges">${L.map(([n,d,ok,c])=>`<div class="bd ${ok?'':'no'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${KHATAM}" fill="${ok?c:'none'}" fill-opacity="${ok?.9:1}" stroke="${ok?'#f0a81c':'#a9bfca'}" stroke-width=".7"/><circle cx="12" cy="12" r="4.4" fill="#fff" stroke="${ok?'#f0a81c':'#a9bfca'}" stroke-width=".6"/></svg><h2>${esc(n)}</h2><p>${esc(d)}</p>${ok?'<span class="ok">Diraih</span>':''}</div>`).join('')}</div>`;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='view'){S.view=b.dataset.v;if(S.view==='play'&&(!S.g||S.g.daily)){const last=S.lastBox??0;newGame(unlocked(last)?last:0,false);return}save();render();window.scrollTo(0,0)}
+  else if(a==='daily')newGame(hash('kalimah'+today())%BOXES.length,true);
+  else if(a==='box'){S.lastBox=+b.dataset.b;newGame(+b.dataset.b,false);window.scrollTo(0,0)}
+  else if(a==='mode'){S.mode=b.dataset.m;newGame(S.g.b,false)}
+  else if(a==='restart')newGame(S.g.b,S.g.daily);
+  else if(a==='hint')hint(b.dataset.h);
+  else if(a==='sound'){S.sound=!S.sound;save();render();snd('tap')}
+  else if(a==='copy'){const tx=document.getElementById('shtx');const ok=()=>{b.textContent='Tersalin'};try{navigator.clipboard.writeText(tx.value).then(ok,()=>{tx.select();b.textContent='Tekan salin di perangkatmu'})}catch(err){tx.select()}}
+});
+document.addEventListener('pointerdown',e=>{
+  const bd=e.target.closest('#board');if(!bd||!S.g||S.g.done)return;
+  e.preventDefault();const c=cellAt(e);drag={a:c,z:c,moved:false};
+  try{bd.setPointerCapture(e.pointerId)}catch(err){}
+  drawMarks([c]);
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const z=cellAt(e);
+  if(z[0]!==drag.z[0]||z[1]!==drag.z[1]){drag.z=z;if(z[0]!==drag.a[0]||z[1]!==drag.a[1])drag.moved=true;drawMarks(line(drag.a,z))}
+});
+const up=()=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.moved){
+    if(anchor&&(anchor[0]!==d.a[0]||anchor[1]!==d.a[1])){const p=line(anchor,d.a);anchor=null;check(p)}
+    else{anchor=anchor?null:d.a;snd('tap');drawMarks()}
+    return;
+  }
+  anchor=null;check(line(d.a,d.z));
+};
+document.addEventListener('pointerup',up);
+document.addEventListener('pointercancel',()=>{drag=null;drawMarks()});
+let tk=0;
+setInterval(()=>{
+  const g=S&&S.g;if(!g||g.done||S.view!=='play'||g.mode==='santai'||document.visibilityState!=='visible'||!g.found.length&&!g.t&&!g.started)return;
+  g.t++;renderClock();if(++tk%10===0)save();
+},1000);
+document.addEventListener('pointerdown',()=>{if(S&&S.g)S.g.started=true},true);
+
+function start(data){
+  S=data&&data.v===2?data:(load()||fresh());
+  if(!S.g)newGame(0,false);
+  else{cur=gen(S.g.b,S.g.mode,S.g.seed);render()}
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
